@@ -86,6 +86,15 @@ class ToupCamCamera(object):
     def get_image_data(self, *args, **kw):
         d = self._data
         return d
+    
+    def pop_image_and_timestamp_fifo(self):
+        if len(self.images_with_timestamps)==0:
+            return None,None
+        return self.images_with_timestamps.pop(0)
+    
+    def clear_image_and_timestamp_fifo(self):
+        self.images_with_timestamps = []
+
 
     def close(self):
         if self.cam:
@@ -108,6 +117,9 @@ class ToupCamCamera(object):
         self._data = zeros(shape, dtype=dtype)
 
         bits = ctypes.c_int(self.bits)
+        import time
+        
+        self.images_with_timestamps = []
 
         def get_frame(nEvent, ctx):
             if nEvent == TOUPCAM_EVENT_IMAGE:
@@ -116,6 +128,12 @@ class ToupCamCamera(object):
                 lib.Toupcam_PullImage(self.cam, ctypes.c_void_p(self._data.ctypes.data), bits,
                                       ctypes.byref(w),
                                       ctypes.byref(h))
+                self._data_timestamp = time.time()
+                #print("TOUPCAM_EVENT_IMAGE", time.time())
+                self.images_with_timestamps.append((self._data_timestamp, self._data.copy() )  )
+                if len(self.images_with_timestamps) > 100:
+                    self.images_with_timestamps = self.images_with_timestamps[-100:]
+
 
             elif nEvent == TOUPCAM_EVENT_STILLIMAGE:
                 w, h = self.get_size()
@@ -123,6 +141,7 @@ class ToupCamCamera(object):
 
                 still = zeros((h, w), dtype=uint32)
                 lib.Toupcam_PullStillImage(self.cam, ctypes.c_void_p(still.ctypes.data), bits, None, None)
+                #print("TOUPCAM_EVENT_STILLIMAGE", time.time())
 
         callback = ctypes.CFUNCTYPE(None, ctypes.c_uint, ctypes.c_void_p)
         self._frame_fn = callback(get_frame)
