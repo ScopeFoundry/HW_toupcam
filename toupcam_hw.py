@@ -17,7 +17,7 @@ class ToupCamHW(HardwareComponent):
         S.New('res_mode', dtype=int, initial=1) #number of pixels scales with 1/res_mode
         
         S.New('auto_exposure', dtype=bool, initial=False)
-        S.New('exposure', dtype=float, unit='s', initial=0.1, spinbox_decimals=3, vmin=0.000244, vmax=2)
+        S.New('exposure', dtype=float, unit='s', initial=0.1, spinbox_decimals=6, vmin=0.000244, vmax=2)
         S.New('gain', dtype=int, initial=100, vmin=100, vmax=500, unit='%')
               
         S.New('ctemp', dtype=int, initial=6500, vmin=2000, vmax=15000)
