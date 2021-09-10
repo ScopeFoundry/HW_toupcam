@@ -108,6 +108,14 @@ class ToupCamLiveMeasure(Measurement):
         self.roi_label.setText('{:.2f} micron'.format(self.center_roi.size()[0]))
         
         self.plot.addItem(self.roi_label)
+        
+        try:
+            if type(self.status) == dict:
+                self.plot.setTitle(**self.status)
+            elif type(self.status) == str:
+                self.plot.setTitle(self.status)
+        except:
+            pass
 
     def get_rgb_image(self):
         cam = self.app.hardware['toupcam'].cam
