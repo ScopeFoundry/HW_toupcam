@@ -11,6 +11,9 @@ class ToupCamLiveMeasure(Measurement):
     
     def setup(self):
         self.settings.New('auto_level', dtype=bool, initial=False)
+        self.settings.New('center_roi', dtype=bool, initial=True)
+        self.settings.New('crosshair', dtype=bool, initial=True)
+        
     
     def setup_figure(self):
         
@@ -20,6 +23,9 @@ class ToupCamLiveMeasure(Measurement):
 
         self.settings.activation.connect_to_widget(self.ui.live_checkBox)        
         self.settings.auto_level.connect_to_widget(self.ui.auto_level_checkBox)
+        
+        self.settings.center_roi.connect_to_widget(self.ui.center_roi_checkBox)
+        self.settings.crosshair.connect_to_widget(self.ui.crosshair_checkBox)
 
         tcam = self.app.hardware['toupcam']        
         tcam.settings.connected.connect_to_widget(self.ui.cam_connect_checkBox)
@@ -60,6 +66,29 @@ class ToupCamLiveMeasure(Measurement):
         self.ui.snap_pushButton.clicked.connect(self.snap_h5)        
         self.ui.defaults_pushButton.clicked.connect(tcam.set_default_values)
         
+        self.clear_and_plot()
+
+
+        ## to do add functionality that a double click on a position in the image moves the stage to the position.
+        
+    def pre_run(self):
+        self.clear_and_plot()
+    
+    def run(self):
+        
+        
+        tcam = self.app.hardware['toupcam']
+        tcam.settings['connected'] = True
+        
+        while not self.interrupt_measurement_called:
+            self.im = self.get_rgb_image().swapaxes(0,1)
+            time.sleep(0.05)
+            if tcam.settings['auto_exposure']:
+                tcam.settings.exposure.read_from_hardware()
+
+
+    def clear_and_plot(self):
+        self.graph_layout.clear()
         
         self.plot = self.graph_layout.addPlot()
         self.img_item = pg.ImageItem()
@@ -76,26 +105,21 @@ class ToupCamLiveMeasure(Measurement):
         self.plot.addItem(self.roi_label)
         self.roi_label.setText(str(self.center_roi.size()[0]))
 
-
-        ## to do add functionality that a double click on a position in the image moves the stage to the position.
-    def run(self):
         
-        tcam = self.app.hardware['toupcam']
-        tcam.settings['connected'] = True
-        
-        while not self.interrupt_measurement_called:
-            self.im = self.get_rgb_image().swapaxes(0,1)
-            time.sleep(0.05)
-            if tcam.settings['auto_exposure']:
-                tcam.settings.exposure.read_from_hardware()
+        # crosshair
+        self.vLine = pg.InfiniteLine(angle=90, movable=False)
+        self.hLine = pg.InfiniteLine(angle=0, movable=False)
+        self.plot.addItem(self.vLine, ignoreBounds=True)
+        self.plot.addItem(self.hLine, ignoreBounds=True)
 
+        
+        self.update_display()
         
     def update_display(self):
-        tcam = self.app.hardware['toupcam']
-        self.img_item.setImage(self.im, autoLevels=self.settings['auto_level'])
-        if not self.settings['auto_level']:
-            self.img_item.setLevels((0, 255))
+        #print("update_display", self.im.shape)
         
+        tcam = self.app.hardware['toupcam']
+
         width  = tcam.settings['width_micron']
         height = tcam.settings['height_micron']
         x_center, y_center = tcam.settings['centerx_micron'], tcam.settings['centery_micron']
@@ -103,12 +127,26 @@ class ToupCamLiveMeasure(Measurement):
         x0 = -x_center
         y0 = -y_center
         
-        self.img_rect = pg.QtCore.QRectF(x0, y0, width, height)
-        self.img_item.setRect(self.img_rect)
-        self.roi_label.setText('{:.2f} micron'.format(self.center_roi.size()[0]))
+        if hasattr(self, 'im'):
+            self.img_item.setImage(self.im, autoLevels=self.settings['auto_level']) # +np.ones(self.im.shape)*100
+            if not self.settings['auto_level']:
+                self.img_item.setLevels((0, 255))
+            self.img_rect = pg.QtCore.QRectF(x0, y0, width, height)
+            self.img_item.setRect(self.img_rect)
         
-        self.plot.addItem(self.roi_label)
+
+        if self.settings['center_roi']:
+            self.center_roi.setVisible(True)
+            self.roi_label.setVisible(True)
+            self.roi_label.setText('{:.2f} micron'.format(self.center_roi.size()[0]))
+        else:
+            self.center_roi.setVisible(False)
+            self.roi_label.setVisible(False)
         
+        crosshair_vis = self.settings['crosshair']
+        self.vLine.setVisible(crosshair_vis)
+        self.hLine.setVisible(crosshair_vis)
+                        
         try:
             if type(self.status) == dict:
                 self.plot.setTitle(**self.status)

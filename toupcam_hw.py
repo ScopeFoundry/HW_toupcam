@@ -9,7 +9,7 @@ class ToupCamHW(HardwareComponent):
         S = self.settings
         S.New('width_pixel', dtype=int, initial= 2048)
         S.New('height_pixel', dtype=int, initial= 1536) 
-        S.New('centerx_pixel', initial= 1024) # this needs to be set in full resolution mode and is microscope specific
+        S.New('centerx_pixel', initial= 1024) # this needs to be set in full resolution mode and is microscope specific, not sure if this is true anymore!
         S.New('centery_pixel', initial= 768)  # this needs to be set in full resolution mode and is microscope specific
         S.New('magnification', dtype=int, initial=40, vmin=0, vmax=150)
         S.New('calibration', dtype=float, initial=((5.+0.21) /162.)*100.) #micron/pixel*magnification
@@ -28,7 +28,7 @@ class ToupCamHW(HardwareComponent):
         S.New('gamma', dtype=int, initial=100, vmin=20, vmax=180)
         
         calib_um_per_px_mag = S['calibration']*(S['res_mode']+1)
-        if S['magnification'] != 0:
+        if S['magnification'] > 0:
             calib_um_per_px = calib_um_per_px_mag/S['magnification']
         else:
             calib_um_per_px = 1

@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>268</width>
-    <height>694</height>
+    <width>277</width>
+    <height>937</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -62,33 +62,27 @@
          <string>Camera Connect</string>
         </property>
         <layout class="QGridLayout" name="gridLayout">
-         <item row="4" column="3">
-          <widget class="QDoubleSpinBox" name="mag_doubleSpinBox"/>
-         </item>
-         <item row="5" column="0" colspan="2">
-          <widget class="QCheckBox" name="cam_connect_checkBox">
+         <item row="5" column="3">
+          <widget class="QPushButton" name="defaults_pushButton">
            <property name="text">
-            <string>HW Connect</string>
+            <string>default settings</string>
            </property>
           </widget>
          </item>
          <item row="2" column="3">
           <widget class="QDoubleSpinBox" name="res_mode_doubleSpinBox"/>
          </item>
-         <item row="1" column="3">
-          <widget class="QDoubleSpinBox" name="cam_index_doubleSpinBox"/>
-         </item>
-         <item row="2" column="0" colspan="2">
-          <widget class="QLabel" name="res_mode_label">
-           <property name="text">
-            <string>Resolution Mode</string>
-           </property>
-          </widget>
-         </item>
          <item row="3" column="0" colspan="3">
           <widget class="QLabel" name="label">
            <property name="text">
             <string>calibration: (micron/pixel) * Mag.</string>
+           </property>
+          </widget>
+         </item>
+         <item row="5" column="1" colspan="2">
+          <widget class="QCheckBox" name="crosshair_checkBox">
+           <property name="text">
+            <string>Cross Hairs</string>
            </property>
           </widget>
          </item>
@@ -102,12 +96,8 @@
            </property>
           </widget>
          </item>
-         <item row="4" column="0">
-          <widget class="QLabel" name="camera_index_label_2">
-           <property name="text">
-            <string>Mag.</string>
-           </property>
-          </widget>
+         <item row="4" column="3">
+          <widget class="QDoubleSpinBox" name="mag_doubleSpinBox"/>
          </item>
          <item row="1" column="0">
           <widget class="QLabel" name="camera_index_label">
@@ -116,24 +106,48 @@
            </property>
           </widget>
          </item>
-         <item row="7" column="0" colspan="4">
+         <item row="6" column="0" colspan="4">
           <widget class="QPushButton" name="snap_pushButton">
            <property name="text">
             <string>Snap</string>
            </property>
           </widget>
          </item>
-         <item row="5" column="2">
+         <item row="0" column="2">
           <widget class="QCheckBox" name="live_checkBox">
            <property name="text">
             <string>Live</string>
            </property>
           </widget>
          </item>
-         <item row="5" column="3">
-          <widget class="QPushButton" name="defaults_pushButton">
+         <item row="5" column="0">
+          <widget class="QCheckBox" name="center_roi_checkBox">
            <property name="text">
-            <string>default settings</string>
+            <string>Center ROI</string>
+           </property>
+          </widget>
+         </item>
+         <item row="2" column="0" colspan="2">
+          <widget class="QLabel" name="res_mode_label">
+           <property name="text">
+            <string>Resolution Mode</string>
+           </property>
+          </widget>
+         </item>
+         <item row="4" column="0">
+          <widget class="QLabel" name="camera_index_label_2">
+           <property name="text">
+            <string>Mag.</string>
+           </property>
+          </widget>
+         </item>
+         <item row="1" column="3">
+          <widget class="QDoubleSpinBox" name="cam_index_doubleSpinBox"/>
+         </item>
+         <item row="0" column="0" colspan="2">
+          <widget class="QCheckBox" name="cam_connect_checkBox">
+           <property name="text">
+            <string>HW Connect</string>
            </property>
           </widget>
          </item>
@@ -143,7 +157,7 @@
       <item>
        <widget class="QGroupBox" name="group_exposure">
         <property name="sizePolicy">
-         <sizepolicy hsizetype="Preferred" vsizetype="Minimum">
+         <sizepolicy hsizetype="Preferred" vsizetype="MinimumExpanding">
           <horstretch>0</horstretch>
           <verstretch>0</verstretch>
          </sizepolicy>
@@ -155,14 +169,28 @@
          </size>
         </property>
         <property name="title">
-         <string>Camera controll</string>
+         <string>Camera control</string>
         </property>
         <layout class="QGridLayout" name="gridLayout_2">
          <property name="leftMargin">
           <number>9</number>
          </property>
-         <item row="16" column="0" colspan="2">
-          <layout class="QVBoxLayout" name="verticalLayout_4">
+         <item row="0" column="1">
+          <widget class="QCheckBox" name="auto_level_checkBox">
+           <property name="text">
+            <string>Auto Level display</string>
+           </property>
+          </widget>
+         </item>
+         <item row="0" column="0">
+          <widget class="QCheckBox" name="auto_exp_checkBox">
+           <property name="text">
+            <string>Auto Exposure</string>
+           </property>
+          </widget>
+         </item>
+         <item row="1" column="0" colspan="2">
+          <layout class="QVBoxLayout" name="verticalLayout_4" stretch="1,1,1,1,1,2">
            <property name="spacing">
             <number>0</number>
            </property>
@@ -396,22 +424,21 @@
            </item>
           </layout>
          </item>
-         <item row="1" column="0">
-          <widget class="QCheckBox" name="auto_exp_checkBox">
-           <property name="text">
-            <string>Auto Exposure</string>
-           </property>
-          </widget>
-         </item>
-         <item row="1" column="1">
-          <widget class="QCheckBox" name="auto_level_checkBox">
-           <property name="text">
-            <string>Auto Level display</string>
-           </property>
-          </widget>
-         </item>
         </layout>
        </widget>
+      </item>
+      <item>
+       <spacer name="verticalSpacer">
+        <property name="orientation">
+         <enum>Qt::Vertical</enum>
+        </property>
+        <property name="sizeHint" stdset="0">
+         <size>
+          <width>20</width>
+          <height>40</height>
+         </size>
+        </property>
+       </spacer>
       </item>
      </layout>
     </widget>
